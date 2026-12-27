@@ -27,8 +27,10 @@ const { getActiveAiInfo, generateWithNito } = require("./ai");
 const { sendPasswordResetEmail } = require("./mailer");
 
 // Carrega variáveis do arquivo .env (sem precisar de dependências externas)
+const ROOT_DIR = path.basename(__dirname) === "server" ? path.join(__dirname, "..") : __dirname;
+
 function loadEnvFile() {
-  const envPath = path.join(__dirname, "..", ".env");
+  const envPath = path.join(ROOT_DIR, ".env");
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
   for (const rawLine of lines) {
@@ -104,8 +106,13 @@ function maskEmail(email) {
   return `${visible}${"*".repeat(Math.max(2, userPart.length - visible.length))}@${domainPart}`;
 }
 
-const PUBLIC_DIR = path.join(__dirname, "..", "public");
-const PLUGIN_FILE = path.join(__dirname, "..", "plugin", "Nito.lua");
+const PUBLIC_DIR = fs.existsSync(path.join(ROOT_DIR, "public"))
+  ? path.join(ROOT_DIR, "public")
+  : ROOT_DIR;
+const PLUGIN_FILE = fs.existsSync(path.join(ROOT_DIR, "plugin", "Nito.lua"))
+  ? path.join(ROOT_DIR, "plugin", "Nito.lua")
+  : path.join(ROOT_DIR, "Nito.lua");
+const ALLOWED_PUBLIC_FILES = new Set(["index.html", "styles.css", "app.js"]);
 const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const STREAK_WINDOW_MS = 48 * 60 * 60 * 1000;
 
@@ -850,14 +857,11 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET") {
       const safeRel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-      const resolved = path.resolve(PUBLIC_DIR, safeRel);
-      if (!resolved.startsWith(path.resolve(PUBLIC_DIR))) {
-        res.writeHead(403);
-        res.end("Acesso negado.");
-        return;
-      }
-      if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
-        return serveStaticFile(res, resolved);
+      if (ALLOWED_PUBLIC_FILES.has(safeRel)) {
+        const resolved = path.resolve(PUBLIC_DIR, safeRel);
+        if (resolved.startsWith(path.resolve(PUBLIC_DIR)) && fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+          return serveStaticFile(res, resolved);
+        }
       }
       // Fallback SPA
       return serveStaticFile(res, path.join(PUBLIC_DIR, "index.html"));

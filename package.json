@@ -1,10 +1,10 @@
-{
+﻿{
   "name": "nito-ai-roblox",
   "version": "1.0.0",
   "description": "Nito — Agente IA com limites e site de créditos para Roblox Studio",
-  "main": "server/index.js",
+  "main": "index.js",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node index.js"
   },
   "engines": {
     "node": ">=18.0.0"

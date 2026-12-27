@@ -1,10 +1,10 @@
-services:
+﻿services:
   - type: web
     name: nito-ai-roblox
     runtime: node
     plan: free
     buildCommand: ""
-    startCommand: node server/index.js
+    startCommand: node index.js
     healthCheckPath: /health
     envVars:
       - key: AI_PROVIDER

@@ -2,7 +2,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
-const DATA_DIR = path.join(__dirname, "..", "data");
+const BASE_DIR = path.basename(__dirname) === "server" ? path.join(__dirname, "..") : __dirname;
+const DATA_DIR = path.join(BASE_DIR, "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
 function createEmptyDb() {

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nito — Agente IA & Créditos para Roblox Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-title">Nito</div>
+        <div class="brand-sub">Agente IA com Créditos para Roblox Studio</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="aiModeBadge" class="badge badge-demo">Carregando...</span>
+      <div id="userHeader" class="user-header hidden">
+        <span id="headerUsername" class="username-pill"></span>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TELA DE AUTENTICAÇÃO -->
+    <section id="authSection" class="auth-wrapper">
+      <div class="hero-copy">
+        <span class="pill">Nito AI • Gemini / DeepSeek / OpenRouter</span>
+        <h1>Crie scripts e construções no Roblox Studio com o Nito.</h1>
+        <p>
+          Crie sua conta gratuita para receber <strong id="heroBonus">50 créditos</strong> na hora,
+          resgate bônus todo dia e conecte seu token diretamente no plugin <strong>Nito</strong> no Roblox Studio.
+        </p>
+        <ul class="feature-list">
+          <li><span>🎁</span> <strong>Bônus de cadastro + Resgate diário</strong> com sequência (até +45 créditos/dia)</li>
+          <li><span>🧱</span> <strong>Constrói Parts, Modelos e Scripts Luau</strong> com suporte a Ctrl+Z no Studio</li>
+          <li><span>🛡️</span> <strong>Limites automáticos</strong> de créditos, pedidos por dia e anti-spam no servidor</li>
+        </ul>
+      </div>
+
+      <div class="card auth-card">
+        <div class="tabs">
+          <button id="tabLogin" class="tab active" type="button">Entrar</button>
+          <button id="tabRegister" class="tab" type="button">Criar conta</button>
+        </div>
+
+        <form id="loginForm" class="form">
+          <div class="field">
+            <label for="loginIdentifier">Usuário ou E-mail</label>
+            <input id="loginIdentifier" type="text" placeholder="seu_usuario ou email@exemplo.com" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Senha</label>
+            <input id="loginPassword" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Entrar no Painel</button>
+          <button id="openForgotBtn" type="button" class="link-btn">Esqueceu a senha? Recuperar com código por e-mail</button>
+        </form>
+
+        <div id="forgotPanel" class="forgot-panel hidden">
+          <div class="forgot-header">
+            <h3>🔐 Recuperar Senha</h3>
+            <p class="muted" style="margin-bottom:0;">Enviaremos um código de 6 dígitos para o seu e-mail cadastrado.</p>
+          </div>
+
+          <form id="forgotRequestForm" class="form">
+            <div class="field">
+              <label for="forgotIdentifier">E-mail ou nome de usuário</label>
+              <input id="forgotIdentifier" type="text" placeholder="email@exemplo.com ou seu_usuario" required />
+            </div>
+            <button id="sendCodeBtn" type="submit" class="btn btn-primary btn-full">Enviar código por e-mail</button>
+          </form>
+
+          <form id="resetPasswordForm" class="form hidden">
+            <div id="localEmailPreview" class="email-preview hidden">
+              <div class="email-preview-head">
+                <strong>📬 Caixa de Entrada Local (Modo Teste)</strong>
+                <span class="tag">Sem SMTP no .env</span>
+              </div>
+              <div id="localEmailTo" class="email-preview-meta"></div>
+              <div class="email-code-row">
+                <span>Código:</span>
+                <strong id="localEmailCode" class="email-code">000000</strong>
+                <button id="fillCodeBtn" type="button" class="btn btn-secondary btn-sm">Usar código</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="resetCodeInput">Código de 6 dígitos enviado no e-mail</label>
+              <input id="resetCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="code-input" required />
+            </div>
+            <div class="field">
+              <label for="resetNewPassword">Nova senha (mín. 6 caracteres)</label>
+              <input id="resetNewPassword" type="password" minlength="6" placeholder="Digite sua nova senha" required />
+            </div>
+            <div class="field">
+              <label for="resetConfirmPassword">Confirmar nova senha</label>
+              <input id="resetConfirmPassword" type="password" minlength="6" placeholder="Repita sua nova senha" required />
+            </div>
+            <button id="confirmResetBtn" type="submit" class="btn btn-success btn-full">Redefinir senha e entrar</button>
+            <button id="resendCodeBtn" type="button" class="btn btn-ghost btn-full btn-sm">Reenviar código</button>
+          </form>
+
+          <button id="backToLoginBtn" type="button" class="link-btn">← Voltar para o login</button>
+        </div>
+
+        <form id="registerForm" class="form hidden">
+          <div class="field">
+            <label for="regUsername">Nome de usuário</label>
+            <input id="regUsername" type="text" placeholder="ex: dev_roblox" minlength="3" maxlength="24" required />
+          </div>
+          <div class="field">
+            <label for="regEmail">E-mail</label>
+            <input id="regEmail" type="email" placeholder="voce@exemplo.com" required />
+          </div>
+          <div class="field">
+            <label for="regPassword">Senha (mín. 6 caracteres)</label>
+            <input id="regPassword" type="password" placeholder="Crie uma senha segura" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Criar conta e ganhar créditos</button>
+        </form>
+
+        <div id="authMessage" class="alert hidden"></div>
+      </div>
+    </section>
+
+    <!-- PAINEL DO USUÁRIO LOGADO -->
+    <section id="dashboardSection" class="dashboard hidden">
+      <!-- CARDS DE RESUMO -->
+      <div class="stats-grid">
+        <div class="card stat-card stat-credits">
+          <div class="stat-label">Seus Créditos</div>
+          <div class="stat-value" id="creditsValue">0</div>
+          <div class="stat-hint">Cada criação custa <strong id="costPerPromptLabel">5</strong> créditos</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-label">Limite Diário de Uso</div>
+          <div class="stat-value" id="dailyUsageValue">0 / 20</div>
+          <div class="progress-bar">
+            <div id="dailyUsageBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="stat-hint">Pedidos usados hoje na sua conta</div>
+        </div>
+
+        <div class="card stat-card stat-daily">
+          <div class="stat-label">Resgate Diário Grátis</div>
+          <div class="daily-row">
+            <div>
+              <div class="stat-value-sm" id="nextRewardLabel">+20 créditos</div>
+              <div class="stat-hint">Sequência atual: <strong id="streakValue">0</strong> dia(s)</div>
+            </div>
+            <button id="claimDailyBtn" class="btn btn-success">Resgatar Agora</button>
+          </div>
+          <div id="dailyCountdown" class="countdown-text">Disponível para resgate!</div>
+        </div>
+      </div>
+
+      <div id="dashMessage" class="alert hidden"></div>
+
+      <div class="main-grid">
+        <!-- COLUNA ESQUERDA: TOKEN & PLUGIN -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2>🔗 Conectar no Roblox Studio</h2>
+              <span class="tag tag-accent">Código rápido</span>
+            </div>
+            <p class="muted">
+              Abra o plugin <strong>Nito</strong> no Roblox Studio, aceite as permissões e clique em
+              <strong>Gerar Código</strong>. Depois digite o código de 6 dígitos aqui embaixo:
+            </p>
+
+            <form id="deviceApproveForm" class="device-approve-box">
+              <div class="input-group">
+                <input
+                  id="deviceCodeInput"
+                  type="text"
+                  maxlength="7"
+                  placeholder="Ex: 482-915"
+                  class="device-code-input"
+                  required
+                />
+                <button id="approveDeviceBtn" class="btn btn-success" type="submit">Conectar Plugin</button>
+              </div>
+            </form>
+
+            <div class="btn-row" style="margin-top: 12px;">
+              <a href="/download/Nito.lua" class="btn btn-primary btn-sm">⬇ Baixar Plugin Nito (.lua)</a>
+              <button id="copyPluginCodeBtn" class="btn btn-secondary btn-sm" type="button">📋 Copiar Código Luau</button>
+            </div>
+
+            <details class="install-guide">
+              <summary>Configuração avançada (URL e Token manual)</summary>
+              <div style="margin-top: 12px;">
+                <div class="field">
+                  <label>URL do Servidor</label>
+                  <div class="input-group">
+                    <input id="serverUrlInput" type="text" readonly />
+                    <button id="copyUrlBtn" class="btn btn-secondary btn-sm" type="button">Copiar</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Seu Token Pessoal (backup manual)</label>
+                  <div class="input-group">
+                    <input id="pluginTokenInput" type="password" readonly />
+                    <button id="toggleTokenBtn" class="btn btn-ghost btn-sm" type="button">Mostrar</button>
+                    <button id="copyTokenBtn" class="btn btn-secondary btn-sm" type="button">Copiar</button>
+                  </div>
+                </div>
+
+                <button id="regenTokenBtn" class="btn btn-danger-outline btn-sm" type="button">Gerar novo token</button>
+              </div>
+            </details>
+
+            <details class="install-guide">
+              <summary>Como instalar ou publicar o Nito na loja do Roblox</summary>
+              <ol>
+                <li>Abra o <strong>Roblox Studio</strong> e clique em <strong>Abrir Nito</strong> na aba <strong>Plugins</strong>.</li>
+                <li>Clique em <strong>Gerar Código de Conexão</strong> e aceite as permissões do Roblox Studio (<em>Allow HTTP Requests / Script Injection</em>).</li>
+                <li>Digite o código de 6 dígitos na caixa acima e o plugin conecta automaticamente na sua conta!</li>
+                <li>Para publicar na lojinha do Roblox: suba este site online (ex: Render), troque <code>DEFAULT_URL</code> no topo do <strong>Nito.lua</strong> e publique via <strong>Save to Roblox... → Plugin</strong>.</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- HISTÓRICO -->
+          <div class="card">
+            <div class="card-header">
+              <h2>📜 Histórico de Créditos</h2>
+              <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">Atualizar</button>
+            </div>
+            <div id="txList" class="tx-list">
+              <div class="empty-state">Nenhuma movimentação ainda.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: TESTADOR DE IA NA WEB -->
+        <div class="card tester-card">
+          <div class="card-header">
+            <h2>✨ Testar IA pelo Site</h2>
+            <span class="tag tag-accent">Preview em tempo real</span>
+          </div>
+          <p class="muted">
+            Teste seu prompt aqui antes (ou junto) do Roblox Studio. O mesmo limite de créditos é usado no site e no plugin.
+          </p>
+
+          <div class="quick-prompts">
+            <button class="chip" data-prompt="Crie uma casa simples com paredes, telhado e lâmpada">🏠 Casa simples</button>
+            <button class="chip" data-prompt="Crie um mini obby colorido de 5 plataformas">🏃 Mini Obby</button>
+            <button class="chip" data-prompt="Crie um sistema de moedas coletáveis com leaderstats">🪙 Moedas + Script</button>
+            <button class="chip" data-prompt="Crie um bloco de lava que dá dano ao encostar">🔥 Bloco de Lava</button>
+          </div>
+
+          <form id="webAiForm" class="form">
+            <div class="field">
+              <label for="webPromptInput">O que você quer criar no Roblox Studio?</label>
+              <textarea
+                id="webPromptInput"
+                rows="4"
+                maxlength="600"
+                placeholder="Ex: Crie uma torre medieval de pedra com luz neon no topo e um script de boas-vindas..."
+                required
+              ></textarea>
+            </div>
+            <button id="webGenerateBtn" type="submit" class="btn btn-primary btn-full">
+              Gerar com IA (-<span id="btnCostLabel">5</span> créditos)
+            </button>
+          </form>
+
+          <div id="aiResultBox" class="ai-result hidden">
+            <div class="ai-result-header">
+              <strong id="aiResultTitle">Resultado</strong>
+              <span id="aiResultMeta" class="badge"></span>
+            </div>
+            <p id="aiResultReply" class="ai-reply"></p>
+            <div id="aiActionsSummary" class="actions-summary"></div>
+            <pre id="aiResultCode" class="code-box"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
