@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: nito-ai-roblox
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: AI_PROVIDER
+        value: auto
+      - key: SIGNUP_BONUS_CREDITS
+        value: "50"
+      - key: DAILY_REWARD_CREDITS
+        value: "20"
+      - key: COST_PER_PROMPT
+        value: "5"
+      - key: MAX_DAILY_REQUESTS
+        value: "20"
+      - key: COOLDOWN_SECONDS
+        value: "5"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
